@@ -46,4 +46,56 @@ export class SupabaseTorneoRepository implements ITorneoRepository {
 
     return true;
   }
+
+  async obtenerTorneos(): Promise<Torneo[]> {
+    const { data, error } = await supabase
+      .from('torneos')
+      .select('*');
+
+    if (error) throw error;
+
+    return data.map(t => new Torneo(
+      t.id,
+      t.nombre,
+      new Date(t.fecha_evento),
+      new Date(t.fecha_limite_inscripcion),
+      t.ubicacion,
+      t.hora_inicio,
+      t.num_tatamis
+    ));
+  }
+  async obtenerTorneoPorId(id: string): Promise<Torneo | null> {
+    const { data, error } = await supabase
+      .from('torneos')
+      .select(`
+        *,
+        torneo_categoria (
+          categorias (
+            nombre,
+            genero,
+            edad,
+            peso_maximo
+          )
+        )
+      `)
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+
+    if (!data) return null;
+
+    const categoriasMapeadas = data.torneo_categoria.map((item: any) => item.categorias);
+
+    return new Torneo(
+      data.id,
+      data.nombre,
+      new Date(data.fecha_evento),
+      new Date(data.fecha_limite_inscripcion),
+      data.ubicacion,
+      data.hora_inicio,
+      data.num_tatamis,
+      categoriasMapeadas
+    );
+  }
 }

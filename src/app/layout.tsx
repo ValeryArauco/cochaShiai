@@ -3,8 +3,9 @@ import { AppRouterCacheProvider } from '@mui/material-nextjs/v14-appRouter';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from '@/theme';
-import { Box } from '@mui/material';
 import { Noto_Sans_JP } from 'next/font/google';
+import MainLayout from '@/views/components/MainLayout';
+import { AuthProvider } from '@/views/context/AuthContext';
 
 const notoSansJP = Noto_Sans_JP({
   weight: ['400', '700'],
@@ -28,9 +29,13 @@ export default function RootLayout({
         <AppRouterCacheProvider>
           <ThemeProvider theme={theme}>
             <CssBaseline />
-            <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-              {children}
-            </Box>
+            
+            <AuthProvider>
+              <MainLayout>
+                {children}
+              </MainLayout>
+            </AuthProvider>
+
           </ThemeProvider>
         </AppRouterCacheProvider>
       </body>

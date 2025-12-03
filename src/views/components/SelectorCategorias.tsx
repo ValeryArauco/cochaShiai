@@ -14,20 +14,18 @@ import {
   CircularProgress
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-// Asegúrate de que las rutas de importación sean correctas según tu estructura
 import { Categoria } from '@/domain/entities/Categoria';
-import { CategoriaController } from '@/controllers/CategoriaController'; // Ajusta la ruta si es necesario
+import { CategoriaController } from '@/controllers/CategoriaController';
 
 type CategoriaEdad = 'infantil' | 'juvenil' | 'mayores';
 type Genero = 'femenino' | 'masculino';
-
 
 interface SeleccionCategoria {
   categoriaEdad: CategoriaEdad;
   genero: Genero;
   pesoId: string;
   seleccionado: boolean;
-  nombre?: string; // Opcional, para referencia visual
+  nombre?: string;
 }
 
 interface SelectorCategoriasProps {
@@ -39,26 +37,20 @@ export default function SelectorCategorias({
   selecciones, 
   onSeleccionesChange 
 }: SelectorCategoriasProps) {
-  // Estado para almacenar todas las categorías traídas de la DB
   const [categoriasDisponibles, setCategoriasDisponibles] = useState<Categoria[]>([]);
   const [cargando, setCargando] = useState(true);
 
-  // Instancia estable del controlador
   const categoriaController = useMemo(() => new CategoriaController(), []);
 
   const categorias: CategoriaEdad[] = ['infantil', 'juvenil', 'mayores'];
   const generos: Genero[] = ['femenino', 'masculino'];
 
-  // Cargar datos al montar el componente
   useEffect(() => {
     const cargarDatos = async () => {
       try {
         setCargando(true);
         const promesas = [];
 
-        // Generamos todas las combinaciones posibles para pedir los datos
-        // Nota: Podríamos optimizar el backend para pedir todo de una, 
-        // pero respetamos la firma `obtenerCategorias(edad, genero)`
         for (const edad of categorias) {
           for (const genero of generos) {
             promesas.push(categoriaController.obtenerCategorias(edad, genero));
@@ -66,7 +58,6 @@ export default function SelectorCategorias({
         }
 
         const resultados = await Promise.all(promesas);
-        // Aplanamos el array de arrays en una sola lista
         const todasLasCategorias = resultados.flat();
         
         setCategoriasDisponibles(todasLasCategorias);
@@ -78,10 +69,7 @@ export default function SelectorCategorias({
     };
 
     cargarDatos();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoriaController]);
-
-  // --- Helpers de UI ---
 
   const obtenerEtiquetaCategoria = (categoria: CategoriaEdad) => {
     switch (categoria) {
@@ -96,9 +84,6 @@ export default function SelectorCategorias({
     return genero === 'femenino' ? 'Femenino' : 'Masculino';
   };
 
-  // --- Lógica de Verificación de Selección ---
-
-  // Obtener las categorías disponibles filtradas por edad y género
   const getCategoriasPorGrupo = (categoria: CategoriaEdad, genero: Genero) => {
     return categoriasDisponibles.filter(c => c.edad === categoria && c.genero === genero);
   };
@@ -111,31 +96,25 @@ export default function SelectorCategorias({
     const itemsDelGrupo = getCategoriasPorGrupo(categoria, genero);
     if (itemsDelGrupo.length === 0) return false;
 
-    // Verificamos si todos los items disponibles en la DB para este grupo están seleccionados
     return itemsDelGrupo.every(item => estaPesoSeleccionado(item.id));
   };
 
   const estaCategoriaTodaSeleccionada = (categoria: CategoriaEdad) => {
-    // Filtramos todo lo de esta edad (ambos géneros)
     const itemsDeEdad = categoriasDisponibles.filter(c => c.edad === categoria);
     if (itemsDeEdad.length === 0) return false;
 
     return itemsDeEdad.every(item => estaPesoSeleccionado(item.id));
   };
 
-  // --- Lógica de Toggle (Actualización de estado) ---
-
   const togglePeso = (categoriaObj: Categoria) => {
     const existe = selecciones.find(s => s.pesoId === categoriaObj.id);
     let nuevasSelecciones = [...selecciones];
 
     if (existe) {
-      // Si ya existe en el array de selecciones, invertimos su estado
       nuevasSelecciones = selecciones.map(s => 
         s.pesoId === categoriaObj.id ? { ...s, seleccionado: !s.seleccionado } : s
       );
     } else {
-      // Si no existe (primera vez que se toca), lo agregamos como true
       nuevasSelecciones.push({
         categoriaEdad: categoriaObj.edad as CategoriaEdad,
         genero: categoriaObj.genero as Genero,
@@ -152,13 +131,9 @@ export default function SelectorCategorias({
     const itemsDelGrupo = getCategoriasPorGrupo(categoria, genero);
     const debeSeleccionar = !estaGeneroSeleccionado(categoria, genero);
 
-    // Creamos un mapa de los IDs que vamos a afectar
     const idsAfectados = new Set(itemsDelGrupo.map(c => c.id));
-    
-    // Filtramos las selecciones que NO son de este grupo para mantenerlas
     const otrasSelecciones = selecciones.filter(s => !idsAfectados.has(s.pesoId));
 
-    // Generamos las nuevas selecciones para este grupo
     const nuevasDelGrupo: SeleccionCategoria[] = itemsDelGrupo.map(c => ({
       categoriaEdad: c.edad as CategoriaEdad,
       genero: c.genero as Genero,
@@ -179,7 +154,7 @@ export default function SelectorCategorias({
 
     const nuevasDeEdad: SeleccionCategoria[] = itemsDeEdad.map(c => ({
       categoriaEdad: c.edad as CategoriaEdad,
-      genero: c.genero as Genero, // Casting seguro si DB retorna valores correctos
+      genero: c.genero as Genero,
       pesoId: c.id,
       seleccionado: debeSeleccionar,
       nombre: c.nombre
@@ -215,36 +190,32 @@ export default function SelectorCategorias({
       {categorias.map((categoria) => (
         <Accordion key={categoria} defaultExpanded={categoria === 'infantil'}>
           <AccordionSummary 
-  expandIcon={<ExpandMoreIcon />}
-  sx={{ 
-    bgcolor: 'action.hover',
-    '&:hover': { bgcolor: 'action.selected' }
-  }}
->
-  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', pr: 2 }}>
-    <Typography variant="h6">
-      {obtenerEtiquetaCategoria(categoria)}
-    </Typography>
-    
-    {/* CORRECCIÓN AQUÍ: Agrega component="div" */}
-    <Button
-      component="div" 
-      variant={estaCategoriaTodaSeleccionada(categoria) ? 'contained' : 'outlined'}
-      size="small"
-      onClick={(e) => {
-        // Detenemos la propagación para que no se abra/cierre el acordeón al hacer click aquí
-        e.stopPropagation();
-        toggleCategoria(categoria);
-      }}
-      // También es bueno detener la propagación del foco para evitar comportamientos raros
-      onFocus={(event) => event.stopPropagation()}
-    >
-      {estaCategoriaTodaSeleccionada(categoria) 
-        ? 'Deseleccionar todo' 
-        : 'Seleccionar todo'}
-    </Button>
-  </Box>
-</AccordionSummary>
+            expandIcon={<ExpandMoreIcon />}
+            sx={{ 
+              bgcolor: 'action.hover',
+              '&:hover': { bgcolor: 'action.selected' }
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', pr: 2 }}>
+              <Typography variant="h6">
+                {obtenerEtiquetaCategoria(categoria)}
+              </Typography>
+              <Button
+                component="div" 
+                variant={estaCategoriaTodaSeleccionada(categoria) ? 'contained' : 'outlined'}
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleCategoria(categoria);
+                }}
+                onFocus={(event) => event.stopPropagation()}
+              >
+                {estaCategoriaTodaSeleccionada(categoria) 
+                  ? 'Deseleccionar todo' 
+                  : 'Seleccionar todo'}
+              </Button>
+            </Box>
+          </AccordionSummary>
           
           <AccordionDetails>
             <Grid container spacing={3} >
@@ -277,11 +248,10 @@ export default function SelectorCategorias({
                     </Box>
 
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                      {/* Aquí iteramos sobre los datos reales filtrados */}
                       {getCategoriasPorGrupo(categoria, genero).map((cat) => (
                         <Chip
                           key={cat.id}
-                          label={cat.nombre} // Mostramos solo el nombre como se pidió
+                          label={cat.nombre}
                           onClick={() => togglePeso(cat)}
                           color={estaPesoSeleccionado(cat.id) ? 'primary' : 'default'}
                           variant={estaPesoSeleccionado(cat.id) ? 'filled' : 'outlined'}

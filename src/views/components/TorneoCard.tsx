@@ -6,9 +6,10 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
-import { Torneo } from '@/lib/supabase';
-import { format, parseISO } from 'date-fns';
+import { Torneo } from '@/domain/entities/Torneo'; 
+import { format, parseISO, isSameDay, isBefore, startOfDay } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { useRouter } from 'next/navigation';
 
 const StyledCard = styled(Card)(({ theme }) => ({
   height: '100%',
@@ -34,12 +35,33 @@ interface TorneoCardProps {
 }
 
 export default function TorneoCard({ torneo }: TorneoCardProps) {
+  const router = useRouter();
+
+  const manejarCardClick = () => {
+    router.push(`/torneos/${torneo.id}`);
+  };
+
+  const calcularEstado = (fechaStr: string | Date) => {
+    const fechaTorneo = new Date(fechaStr);
+    const hoy = new Date();
+
+    if (isSameDay(fechaTorneo, hoy)) {
+      return 'en_progreso';
+    } else if (isBefore(startOfDay(fechaTorneo), startOfDay(hoy))) {
+      return 'pasado';
+    } else {
+      return 'futuro';
+    }
+  };
+
+  const estadoCalculado = calcularEstado(torneo.fecha);
+
   const obtenerColorEstado = (estado: string) => {
     switch (estado) {
       case 'futuro':
         return 'primary';
       case 'en_progreso':
-        return 'warning';
+        return 'success'; 
       case 'pasado':
         return 'default';
       default:
@@ -47,11 +69,21 @@ export default function TorneoCard({ torneo }: TorneoCardProps) {
     }
   };
 
-  const formatearFecha = (fecha: string) => {
+  const obtenerTextoEstado = (estado: string) => {
+    switch (estado) {
+      case 'futuro': return 'Próximo';
+      case 'en_progreso': return 'Hoy';
+      case 'pasado': return 'Finalizado';
+      default: return estado;
+    }
+  };
+
+  const formatearFecha = (fecha: string | Date) => {
     try {
-      return format(parseISO(fecha), 'EEEE d MMMM yyyy', { locale: es });
+      const dateObj = typeof fecha === 'string' ? parseISO(fecha) : fecha;
+      return format(dateObj, 'EEEE d MMMM yyyy', { locale: es });
     } catch {
-      return fecha;
+      return String(fecha);
     }
   };
 
@@ -63,32 +95,26 @@ export default function TorneoCard({ torneo }: TorneoCardProps) {
     }
   };
 
-  const estadoTexto = {
-    futuro: 'Próximo',
-    en_progreso: 'En curso',
-    pasado: 'Finalizado'
-  }[torneo.estado] || torneo.estado;
-
   return (
     <StyledCard elevation={2}>
-      <CardActionArea sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+      <CardActionArea onClick={manejarCardClick}  sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }} >
         <CardHeader
           avatar={
-            <Avatar sx={{ bgcolor: 'primary.main' }}>
+            <Avatar sx={{ bgcolor: obtenerColorEstado(estadoCalculado) + '.main' }}>
               <EmojiEventsIcon />
             </Avatar>
           }
           title={
-            <Typography variant="h6" component="div" noWrap>
+            <Typography variant="h6" component="div" noWrap title={torneo.nombre}>
               {torneo.nombre}
             </Typography>
           }
           action={
             <Chip
-              label={estadoTexto}
-              color={obtenerColorEstado(torneo.estado)}
+              label={obtenerTextoEstado(estadoCalculado)}
+              color={obtenerColorEstado(estadoCalculado) as any}
               size="small"
-              sx={{ textTransform: 'capitalize' }}
+              sx={{ textTransform: 'capitalize', fontWeight: 'bold' }}
             />
           }
           sx={{ pb: 1 }}
@@ -98,14 +124,14 @@ export default function TorneoCard({ torneo }: TorneoCardProps) {
           <Stack spacing={2}>
             <InfoRow>
               <CalendarTodayIcon fontSize="small" color="action" />
-              <Typography variant="body2">
+              <Typography variant="body2" sx={{ textTransform: 'capitalize' }}>
                 {formatearFecha(torneo.fecha)}
               </Typography>
             </InfoRow>
             
             <InfoRow>
               <LocationOnIcon fontSize="small" color="action" />
-              <Typography variant="body2" noWrap>
+              <Typography variant="body2" noWrap title={torneo.lugar}>
                 {torneo.lugar}
               </Typography>
             </InfoRow>
@@ -124,12 +150,6 @@ export default function TorneoCard({ torneo }: TorneoCardProps) {
                 <Box component="span" fontWeight="medium" color="text.primary">
                   {torneo.tatamis}
                 </Box> Tatami{torneo.tatamis !== 1 ? 's' : ''}
-              </Typography>
-              
-              <Typography variant="body2" color="text.secondary">
-                <Box component="span" fontWeight="medium" color="text.primary">
-                  {torneo.inscripciones}
-                </Box> Inscrito{torneo.inscripciones !== 1 ? 's' : ''}
               </Typography>
             </Box>
           </Stack>

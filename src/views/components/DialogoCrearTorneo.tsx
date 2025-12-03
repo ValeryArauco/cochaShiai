@@ -21,7 +21,6 @@ import { Torneo } from '@/domain/entities/Torneo';
 import { TorneoController } from '@/controllers/TorneoController'; 
 import SelectorCategorias from './SelectorCategorias';
 
-
 interface SeleccionCategoria {
   categoriaEdad: 'infantil' | 'juvenil' | 'mayores';
   genero: 'femenino' | 'masculino';
@@ -64,7 +63,6 @@ export default function DialogoCrearTorneo({
     hora: '',
     tatamis: 1
   });
-  
 
   const [selecciones, setSelecciones] = useState<SeleccionCategoria[]>([]);
   

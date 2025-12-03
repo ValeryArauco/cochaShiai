@@ -34,4 +34,12 @@ export class TorneoController {
       return false;
     }
   }
+
+  async obtenerTorneos(): Promise<Torneo[]> {
+    return await this.repository.obtenerTorneos();
+  }
+
+  async obtenerTorneoPorId(id: string): Promise<Torneo | null> {
+    return await this.repository.obtenerTorneoPorId(id);
+  }
 }
