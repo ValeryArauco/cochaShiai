@@ -5,4 +5,5 @@ export interface ITorneoRepository {
   asignarCategorias(torneoId: string, categoriaIds: string[]): Promise<boolean>;
   obtenerTorneos(): Promise<Torneo[]>;
   obtenerTorneoPorId(id: string): Promise<Torneo | null>;
+  obtenerTorneoCategoriaId(torneoId: string, categoriaId: string): Promise<string | null>;
 }

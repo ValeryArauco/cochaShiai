@@ -18,7 +18,7 @@ import { useAuth } from '@/views/context/AuthContext';
 
 import TorneoCard from '@/views/components/TorneoCard';
 import DialogoCrearTorneo from '@/views/components/DialogoCrearTorneo';
-import { TorneoController } from '@/controllers/TorneoController'; 
+import { TorneoController } from '@/controllers/TorneoController';
 import { Torneo } from '@/domain/entities/Torneo';
 
 export default function Home() {
@@ -71,9 +71,9 @@ export default function Home() {
   const puedeCrearTorneo = usuario?.rol === 'admin';
 
   return (
-    <>
+    <Box sx={{ p: 4, maxWidth: 1200, margin: '0 auto' }}>
         <Box sx={{ mb: 3 }}>
-          <Typography variant="h4" gutterBottom>
+          <Typography variant="h4"  component="h1"  gutterBottom>
             Torneos
           </Typography>
         </Box>
@@ -88,7 +88,7 @@ export default function Home() {
             scrollButtons="auto"
           >
             <Tab label="Próximos" />
-            <Tab label="Hoy" />
+            <Tab label="En progreso" />
             <Tab label="Finalizados" />
             <Tab label="Todos" /> 
           </Tabs>
@@ -107,7 +107,7 @@ export default function Home() {
         ) : (
           <Grid container spacing={3}>
             {filtrarTorneos().map((torneo) => (
-              <Grid size={{ xs: 12, md: 6, lg: 3, xl: 3 }} key={torneo.id}>
+              <Grid size={{ xs: 12, md: 6, lg: 4, xl: 4 }} key={torneo.id}>
                 <TorneoCard 
                   torneo={{
                     ...torneo,
@@ -138,6 +138,6 @@ export default function Home() {
             />
           </>
         )}
-    </>
+    </Box>
   );
 }

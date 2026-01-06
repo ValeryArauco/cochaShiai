@@ -3,14 +3,26 @@
 import { useState, useEffect } from 'react';
 import { Box, AppBar, Toolbar, Avatar, Typography, CircularProgress } from '@mui/material';
 import Sidebar from '@/views/components/Sidebar';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter  } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/views/context/AuthContext';
+import { IconButton, Menu, MenuItem, ListItemIcon } from '@mui/material';
+import { Logout } from '@mui/icons-material';
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(true);
   const [rolUsuario, setRolUsuario] = useState<string | null>(null);
   const [cargandoRol, setCargandoRol] = useState(true);
   const pathname = usePathname();
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const openDropdown = Boolean(anchorEl);
+  const router = useRouter();
+  const { logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    router.push('/login');
+  };
 
   useEffect(() => {
     const obtenerRol = async () => {
@@ -56,7 +68,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   }
 
   const toggleDrawer = () => setOpen(!open);
-  const mostrarSidebar = rolUsuario !== 'entrenador';
+  const mostrarSidebar = rolUsuario == 'admin';
 
   return (
     <Box sx={{ display: 'flex', width: '100vw', height: '100vh', overflow: 'hidden' }}>
@@ -90,7 +102,58 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
               <Typography variant="caption" sx={{ color: 'gray' }}>
                 {rolUsuario?.toUpperCase()}
               </Typography>
-              <Avatar>U</Avatar>
+              <IconButton
+                onClick={(e) => setAnchorEl(e.currentTarget)}
+                size="small"
+                sx={{ p: 0 }}
+                aria-controls={openDropdown ? 'account-menu' : undefined}
+                aria-haspopup="true"
+                aria-expanded={openDropdown ? 'true' : undefined}
+              >
+                <Avatar sx={{ width: 32, height: 32 }}>U</Avatar>
+              </IconButton>
+              <Menu
+                anchorEl={anchorEl}
+                id="account-menu"
+                open={openDropdown}
+                onClose={() => setAnchorEl(null)}
+                onClick={() => setAnchorEl(null)}
+                PaperProps={{
+                  elevation: 0,
+                  sx: {
+                    overflow: 'visible',
+                    filter: 'drop-shadow(0px 2px 8px rgba(0,0,0,0.15))',
+                    mt: 1.5,
+                    '& .MuiAvatar-root': {
+                      width: 32,
+                      height: 32,
+                      ml: -0.5,
+                      mr: 1,
+                    },
+                    '&:before': {
+                      content: '""',
+                      display: 'block',
+                      position: 'absolute',
+                      top: 0,
+                      right: 14,
+                      width: 10,
+                      height: 10,
+                      bgcolor: 'background.paper',
+                      transform: 'translateY(-50%) rotate(45deg)',
+                      zIndex: 0,
+                    },
+                  },
+                }}
+                transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+              >
+                <MenuItem onClick={handleLogout}>
+                  <ListItemIcon>
+                    <Logout fontSize="small" />
+                  </ListItemIcon>
+                  Cerrar sesión
+                </MenuItem>
+              </Menu>
             </Box>
           </Toolbar>
         </AppBar>

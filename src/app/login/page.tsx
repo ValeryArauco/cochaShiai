@@ -22,13 +22,7 @@ export default function LoginPage() {
 
     try {
       const rolUsuario = await login(email, password);
-      if (rolUsuario === 'admin') {
-        router.push('/torneos');
-      } else if (rolUsuario === 'entrenador') {
-        router.push('/torneos');
-      } else {
-        router.push('/dashboard');
-      }
+      router.push('/torneos');
 
     } catch (err: any) {
       console.error(err);

@@ -15,6 +15,7 @@ export class TorneoController {
         datos.nombre,
         datos.fecha,
         datos.limite_inscripcion,
+        datos.hora_limite_inscripcion,
         datos.lugar,
         datos.hora,
         datos.tatamis
@@ -41,5 +42,9 @@ export class TorneoController {
 
   async obtenerTorneoPorId(id: string): Promise<Torneo | null> {
     return await this.repository.obtenerTorneoPorId(id);
+  }
+
+  async obtenerTorneoCategoriaId(torneoId: string, categoriaId: string): Promise<string | null> {
+    return await this.repository.obtenerTorneoCategoriaId(torneoId, categoriaId);
   }
 }
